@@ -14,10 +14,11 @@ Open an issue with:
 
 ```bash
 cargo test            # tests must pass
-cargo build --release
+cargo build --release                 # terminal version
+cargo build --release --features gui  # + desktop GUI
 ```
 
-- Keep dependencies minimal — the app currently needs only `crossterm`.
+- Keep dependencies minimal. Terminal app: just `crossterm`. GUI is behind the `gui` feature (egui/eframe) so the terminal build stays tiny.
 - New algorithm cases go in `src/algs.rs` with a unique `id` and a
   recognition tip. PLL/OLL algorithms must preserve F2L (there is a
   mental model in the cube simulator tests; double-check your alg on a

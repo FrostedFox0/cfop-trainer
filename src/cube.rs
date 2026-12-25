@@ -1,10 +1,12 @@
-//! Scramble generation and a small 3x3 cube simulator used for the
-//! coloured net preview. Stickers are modelled in 3D (position + normal),
-//! so a face turn is just a 90-degree rotation of one layer.
+//! Scrambles plus a tiny cube simulator for the net preview.
+//!
+//! Stickers are just (position, normal, colour) in 3D, so turning a face
+//! is rotating one layer by 90 degrees. Way easier than permutation
+//! tables, and I can test it by scrambling then unscrambling.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// Tiny xorshift64* RNG. Plenty for scrambles, zero dependencies, fast.
+// xorshift64* - not crypto, just needs to shuffle moves well.
 pub struct Rng(u64);
 
 impl Rng {
@@ -31,7 +33,7 @@ impl Rng {
         x.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
 
-    /// Uniform-ish value in `0..n`.
+    // 0..n, near enough uniform for this
     pub fn below(&mut self, n: usize) -> usize {
         (self.next_u64() % n as u64) as usize
     }
@@ -48,8 +50,9 @@ fn axis_of(face: char) -> usize {
     }
 }
 
-/// Generate a WCA-style random-move scramble: no face twice in a row and
-/// never three moves on the same axis in a row (so no pointless `R L R`).
+// 20-move random-move scramble. No face twice in a row, and no three
+// moves on the same axis either (R L R is pointless).
+// TODO: proper random-state scrambles like TNoodle one day.
 pub fn scramble_moves(rng: &mut Rng, len: usize) -> Vec<String> {
     let mut moves: Vec<String> = Vec::with_capacity(len);
     let mut last_face: Option<char> = None;
@@ -92,6 +95,17 @@ pub enum Color {
 }
 
 impl Color {
+    pub fn rgb(self) -> (u8, u8, u8) {
+        match self {
+            Color::White => (245, 245, 245),
+            Color::Yellow => (255, 213, 0),
+            Color::Green => (0, 155, 72),
+            Color::Blue => (0, 70, 173),
+            Color::Red => (183, 18, 52),
+            Color::Orange => (255, 88, 0),
+        }
+    }
+
     fn ansi(self) -> u8 {
         match self {
             Color::White => 255,
@@ -199,10 +213,10 @@ impl Cube {
             .unwrap_or(Color::White)
     }
 
-    fn face_rows(&self, face: char) -> Vec<String> {
+    fn face_colors(&self, face: char) -> Vec<Vec<Color>> {
         let mut rows = Vec::with_capacity(3);
         for row in 0..3i8 {
-            let mut line = String::new();
+            let mut line = Vec::with_capacity(3);
             for col in 0..3i8 {
                 let (pos, normal) = match face {
                     // U: back edge on top, front edge at the bottom.
@@ -214,9 +228,49 @@ impl Cube {
                     'L' => ([-1, 1 - row, col - 1], [-1, 0, 0]),
                     _ => ([1, 1 - row, 1 - col], [1, 0, 0]), // R
                 };
-                let color = self.color_at(pos, normal);
-                line.push_str(&format!("\x1b[38;5;{}m██\x1b[0m", color.ansi()));
+                line.push(self.color_at(pos, normal));
             }
+            rows.push(line);
+        }
+        rows
+    }
+
+    fn face_rows(&self, face: char) -> Vec<String> {
+        self.face_colors(face)
+            .iter()
+            .map(|row| {
+                row.iter()
+                    .map(|color| format!("\x1b[38;5;{}m██\x1b[0m", color.ansi()))
+                    .collect()
+            })
+            .collect()
+    }
+
+    // net as colours for the GUI; None = empty space in the layout
+    pub fn net_colors(&self) -> Vec<Vec<Option<Color>>> {
+        let blank = || vec![None, None, None];
+        let mut rows: Vec<Vec<Option<Color>>> = Vec::with_capacity(9);
+        for row in self.face_colors('U') {
+            let mut line = blank();
+            line.extend(row.into_iter().map(Some));
+            rows.push(line);
+        }
+        let (l, f, r, b) = (
+            self.face_colors('L'),
+            self.face_colors('F'),
+            self.face_colors('R'),
+            self.face_colors('B'),
+        );
+        for i in 0..3 {
+            let mut line = Vec::with_capacity(12);
+            for face in [&l, &f, &r, &b] {
+                line.extend(face[i].iter().copied().map(Some));
+            }
+            rows.push(line);
+        }
+        for row in self.face_colors('D') {
+            let mut line = blank();
+            line.extend(row.into_iter().map(Some));
             rows.push(line);
         }
         rows

@@ -1,17 +1,13 @@
-//! CFOP Trainer — a fast, open-source, multi-purpose speedcubing trainer.
+//! Terminal version of CFOP Trainer.
 //!
-//! Run with no arguments for the interactive trainer, or use the CLI:
-//! `scramble`, `algs`, `stats`, `export`, `add`. See `--help`.
+//! No arguments opens the menu. There are also CLI commands
+//! (`scramble`, `algs`, `stats`, `export`, `add`) - see `--help`.
 
-mod algs;
-mod cube;
-mod store;
-
-use algs::Case;
-use cube::{Cube, Rng};
+use cfop_trainer::algs::{self, Case};
+use cfop_trainer::cube::{self, Cube, Rng};
 use std::io::{self, IsTerminal, Write};
 use std::time::{Duration, Instant};
-use store::{format_time, format_timestamp, Penalty, Store};
+use cfop_trainer::store::{self, format_time, format_timestamp, Penalty, Store};
 
 use crossterm::event::{
     self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers,
@@ -22,7 +18,7 @@ use crossterm::{cursor, execute};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-// ---------- small ANSI helpers ----------
+// small ANSI helpers
 
 fn bold(s: &str) -> String {
     format!("\x1b[1m{s}\x1b[0m")
@@ -124,7 +120,7 @@ fn base64(data: &[u8]) -> String {
     out
 }
 
-// ---------- app state ----------
+// app state
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Screen {
@@ -289,32 +285,32 @@ impl App {
     }
 }
 
-// ---------- stats summary (shared by TUI and CLI) ----------
+// stats summary (shared by TUI and CLI)
 
-fn opt_time(value: Option<u64>) -> String {
+fn show_time(value: Option<u64>) -> String {
     value.map(format_time).unwrap_or_else(|| "-".to_string())
 }
 
-fn summary_lines(store: &Store) -> Vec<String> {
+fn stats_summary(store: &Store) -> Vec<String> {
     let solves = &store.solves;
     vec![
         format!("Solves:        {}", solves.len()),
-        format!("PB (single):   {}", opt_time(store::best(solves))),
-        format!("Mean:          {}", opt_time(store::mean(solves))),
+        format!("PB (single):   {}", show_time(store::best(solves))),
+        format!("Mean:          {}", show_time(store::mean(solves))),
         format!(
             "Current ao5:   {}    Best ao5:  {}",
-            opt_time(store::average_of_last(solves, 5)),
-            opt_time(store::best_average(solves, 5))
+            show_time(store::average_of_last(solves, 5)),
+            show_time(store::best_average(solves, 5))
         ),
         format!(
             "Current ao12:  {}    Best ao12: {}",
-            opt_time(store::average_of_last(solves, 12)),
-            opt_time(store::best_average(solves, 12))
+            show_time(store::average_of_last(solves, 12)),
+            show_time(store::best_average(solves, 12))
         ),
     ]
 }
 
-// ---------- drawing ----------
+// drawing
 
 fn header(width: usize) -> Vec<String> {
     vec![
@@ -349,8 +345,8 @@ fn draw(app: &App, width: usize, height: usize) -> Vec<String> {
                     "{} {} · PB {} · ao5 {}",
                     solves.len(),
                     if solves.len() == 1 { "solve" } else { "solves" },
-                    opt_time(store::best(solves)),
-                    opt_time(store::average_of_last(solves, 5))
+                    show_time(store::best(solves)),
+                    show_time(store::average_of_last(solves, 5))
                 ),
                 width,
             ));
@@ -375,7 +371,7 @@ fn draw(app: &App, width: usize, height: usize) -> Vec<String> {
         }
         Screen::Trainer => draw_trainer(app, width, &mut lines),
         Screen::Stats => {
-            for line in summary_lines(&app.store) {
+            for line in stats_summary(&app.store) {
                 lines.push(format!("  {line}"));
             }
             lines.push(String::new());
@@ -547,9 +543,9 @@ fn draw_timer(app: &App, width: usize, height: usize, lines: &mut Vec<String>) {
             "{} {} · PB {} · ao5 {} · ao12 {}",
             solves.len(),
             if solves.len() == 1 { "solve" } else { "solves" },
-            opt_time(store::best(solves)),
-            opt_time(store::average_of_last(solves, 5)),
-            opt_time(store::average_of_last(solves, 12))
+            show_time(store::best(solves)),
+            show_time(store::average_of_last(solves, 5)),
+            show_time(store::average_of_last(solves, 12))
         ),
         width,
     ));
@@ -600,7 +596,7 @@ fn draw_trainer(app: &App, width: usize, lines: &mut Vec<String>) {
     lines.push(centre(&dim(hint), width));
 }
 
-// ---------- input handling ----------
+// input handling
 
 fn is_press(key: &KeyEvent) -> bool {
     key.kind == KeyEventKind::Press
@@ -988,7 +984,7 @@ fn handle_trainer_key(app: &mut App, key: KeyEvent) {
     }
 }
 
-// ---------- TUI loop ----------
+// TUI loop
 
 fn restore_terminal() {
     let _ = execute!(
@@ -1045,7 +1041,7 @@ fn run_tui() -> io::Result<()> {
     Ok(())
 }
 
-// ---------- CLI ----------
+// CLI
 
 fn print_help() {
     println!(
@@ -1118,7 +1114,7 @@ fn run_cli(args: &[String]) -> i32 {
         }
         Some("stats") => {
             let store = Store::load();
-            for line in summary_lines(&store) {
+            for line in stats_summary(&store) {
                 println!("{line}");
             }
             println!("\nRecent solves:");
@@ -1165,7 +1161,7 @@ fn run_cli(args: &[String]) -> i32 {
             let mut store = Store::load();
             match store.add_solve((seconds * 1000.0).round() as u64, Penalty::None, scramble) {
                 Ok(()) => {
-                    println!("Added {}. PB is now {}.", format_time((seconds * 1000.0) as u64), opt_time(store::best(&store.solves)));
+                    println!("Added {}. PB is now {}.", format_time((seconds * 1000.0) as u64), show_time(store::best(&store.solves)));
                     0
                 }
                 Err(e) => {

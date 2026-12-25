@@ -1,5 +1,5 @@
-//! Algorithm library: 2-look OLL, full PLL and the F2L triggers every
-//! CFOP solver should have in muscle memory.
+//! The algorithm list: 2-look OLL, all 21 PLLs, F2L triggers.
+//! Recognition tips are the cues I actually use, not textbook ones.
 
 #[derive(Clone, Copy, Debug)]
 pub struct Case {
@@ -7,7 +7,7 @@ pub struct Case {
     pub group: &'static str,
     pub name: &'static str,
     pub alg: &'static str,
-    /// What to look for when recognising the case.
+    // what to look for to recognise it
     pub recognition: &'static str,
 }
 

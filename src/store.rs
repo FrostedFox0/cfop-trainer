@@ -1,5 +1,7 @@
-//! Persistence and statistics. Data lives in plain TSV files so it is easy
-//! to back up, inspect, or rescue by hand if anything ever goes wrong.
+//! Saving solves and working out stats.
+//!
+//! Plain TSV files on purpose: easy to back up, and if one ever gets
+//! corrupted you can open it in a text editor and fix it by hand.
 
 use std::collections::HashMap;
 use std::fs;
@@ -41,7 +43,7 @@ pub struct Solve {
 }
 
 impl Solve {
-    /// Effective time after penalties; `None` for a DNF.
+    // time after penalties, None if DNF
     pub fn effective_millis(&self) -> Option<u64> {
         match self.penalty {
             Penalty::None => Some(self.millis),
@@ -59,7 +61,7 @@ impl Solve {
     }
 }
 
-/// Spaced-repetition state for one algorithm case.
+// how often a case should come back in the trainer
 #[derive(Clone, Copy, Debug)]
 pub struct CaseStat {
     /// Higher = shown more often.
@@ -209,7 +211,7 @@ impl Store {
         self.cases.get(id).copied().unwrap_or_default()
     }
 
-    /// Rate a case 1 (again) .. 4 (easy); adjusts how often it comes back.
+    // rating is 1 (again) to 4 (easy)
     pub fn rate_case(&mut self, id: &str, rating: u32) -> io::Result<()> {
         let stat = self.cases.entry(id.to_string()).or_default();
         stat.reps += 1;
@@ -247,7 +249,7 @@ impl Store {
     }
 }
 
-/// `12.34`, or `1:02.34` once you are over a minute.
+// 12.34, or 1:02.34 once over a minute
 pub fn format_time(millis: u64) -> String {
     let total_centis = millis / 10;
     let centis = total_centis % 100;
@@ -259,8 +261,7 @@ pub fn format_time(millis: u64) -> String {
     }
 }
 
-/// UTC `YYYY-MM-DD HH:MM` from a Unix timestamp (civil-date algorithm,
-/// no date crate needed).
+// unix timestamp -> "YYYY-MM-DD HH:MM" UTC, no date crate needed
 pub fn format_timestamp(secs: u64) -> String {
     let days = (secs / 86_400) as i64;
     let rem = secs % 86_400;
@@ -292,10 +293,9 @@ pub fn mean(solves: &[Solve]) -> Option<u64> {
     }
 }
 
-/// WCA average of the last `n` solves: drop best and worst, average the
-/// rest. One DNF counts as the worst and gets dropped; two DNFs make the
-/// whole average a DNF (`None` here also means "not enough solves yet",
-/// callers distinguish by count).
+// WCA average: drop the best and worst, average what is left.
+// One DNF gets dropped as the worst; two DNFs and the average is a DNF.
+// None also means "not enough solves yet" - callers check the count.
 pub fn average_of_last(solves: &[Solve], n: usize) -> Option<u64> {
     if solves.len() < n || n < 3 {
         return None;

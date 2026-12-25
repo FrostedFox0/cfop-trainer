@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## v0.2.0-alpha.1
 
+- Desktop GUI (`cfop-trainer-gui`, egui): timer, algorithm trainer,
+  stats, scrambles and help tabs. Shares saved data with the terminal
+  version. Screenshots in `assets/` and in the release notes.
 - Added [Terms and Conditions](TERMS.md) and [Privacy Policy](PRIVACY.md),
   linked from the README and release notes.
+- README attached as its own release asset; release packages now include
+  both binaries plus TERMS/PRIVACY.
 
 ## v0.1.0-alpha.1 — first pre-release
 

@@ -1,17 +1,33 @@
 [package]
 name = "cfop-trainer"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 edition = "2021"
 rust-version = "1.74"
-description = "A fast, open-source, multi-purpose CFOP trainer: timer, scrambles with cube preview, OLL/PLL trainer and stats."
+description = "A fast, open-source, multi-purpose CFOP trainer: GUI and terminal timer, scrambles with cube preview, OLL/PLL trainer and stats."
 license = "MIT"
 authors = ["FrostedFox0"]
 repository = "https://github.com/FrostedFox0/cfop-trainer"
 keywords = ["speedcubing", "cfop", "rubiks-cube", "timer", "trainer"]
 categories = ["command-line-utilities", "games"]
 
+[features]
+default = []
+# Desktop GUI (cfop-trainer-gui). Optional so the terminal app stays tiny
+# and builds everywhere without graphics libraries.
+gui = ["dep:eframe"]
+
+[[bin]]
+name = "cfop-trainer"
+path = "src/main.rs"
+
+[[bin]]
+name = "cfop-trainer-gui"
+path = "src/bin/cfop-trainer-gui.rs"
+required-features = ["gui"]
+
 [dependencies]
 crossterm = "0.28"
+eframe = { version = "0.29", optional = true, default-features = false, features = ["glow", "default_fonts"] }
 
 [profile.release]
 opt-level = 3
