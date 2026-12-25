@@ -70,3 +70,7 @@ terminal UI only. Bug reports very welcome — include your OS, terminal
 and what you pressed.
 
 MIT licensed. Source, full docs and roadmap in the README.
+Please also see the [Terms and Conditions](https://github.com/FrostedFox0/cfop-trainer/blob/main/TERMS.md)
+and [Privacy Policy](https://github.com/FrostedFox0/cfop-trainer/blob/main/PRIVACY.md)
+— short version: pre-release practice tool, and the app collects nothing;
+your solves stay on your device.

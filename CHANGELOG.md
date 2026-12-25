@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added [Terms and Conditions](TERMS.md) and [Privacy Policy](PRIVACY.md),
+  linked from the README and release notes.
+
 ## v0.1.0-alpha.1 — first pre-release
 
 - Interactive terminal UI with menu, timer, algorithm trainer, stats,

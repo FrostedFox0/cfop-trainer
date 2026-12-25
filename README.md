@@ -107,6 +107,9 @@ files (easy to back up or rescue by hand):
 Set the `CFOP_TRAINER_DATA` environment variable to use a different folder
 (for example, a synced folder so your history follows you).
 
+CFOP Trainer has no account, analytics or tracking and makes no network
+requests — see the [Privacy Policy](PRIVACY.md) for details.
+
 ## Possible errors and fixes
 
 **Windows: "Windows protected your PC" (SmartScreen)**
@@ -192,6 +195,10 @@ cargo build --release # binary in target/release/
 Issues and pull requests are welcome — bug reports with your OS, terminal
 and what you pressed are gold. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
+## Terms, privacy and license
 
-[MIT](LICENSE) — free to use, copy, modify and share.
+- [Terms and Conditions](TERMS.md) — pre-release status, fair-play use,
+  no warranty, and the rules for modified versions.
+- [Privacy Policy](PRIVACY.md) — short version: the app collects nothing
+  and everything stays on your device.
+- [MIT License](LICENSE) — free to use, copy, modify and share.
